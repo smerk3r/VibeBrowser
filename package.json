@@ -1,0 +1,29 @@
+{
+  "name": "vibebrowser",
+  "version": "0.1.0",
+  "description": "VibeBrowser — glass-style desktop browser",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ru.vibe.browser",
+    "productName": "VibeBrowser",
+    "directories": { "output": "release" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis", "icon": "assets/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "uninstallDisplayName": "VibeBrowser",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
