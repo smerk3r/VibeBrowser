@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:;">
+  <title>VibeBrowser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">V</span><span>Vibe<span class="brand-light">Browser</span></span></div>
+      <div class="window-actions"><button id="themeBtn" class="icon-btn" title="Сменить тему">◐</button></div>
+    </header>
+    <nav class="tabs-row">
+      <div id="tabs" class="tabs"></div>
+      <button id="newTab" class="new-tab" title="Новая вкладка">＋</button>
+    </nav>
+    <section class="toolbar">
+      <div class="nav-buttons">
+        <button id="back" class="icon-btn" title="Назад">←</button>
+        <button id="forward" class="icon-btn" title="Вперёд">→</button>
+        <button id="reload" class="icon-btn" title="Обновить">↻</button>
+        <button id="home" class="icon-btn" title="Домой">⌂</button>
+      </div>
+      <form id="addressForm" class="address-wrap">
+        <span class="secure">⌕</span>
+        <input id="address" autocomplete="off" spellcheck="false" placeholder="Введите адрес или поисковый запрос">
+        <button type="submit" class="go-btn">Перейти</button>
+      </form>
+      <button id="bookmark" class="icon-btn" title="Добавить закладку">☆</button>
+      <button id="profileBtn" class="profile-btn" title="Профиль">Г</button>
+    </section>
+    <main id="viewHost" class="view-host"></main>
+    <footer class="statusbar"><span><i class="status-dot"></i> VibeBrowser · ранняя версия</span><span id="statusText">Готово</span></footer>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
