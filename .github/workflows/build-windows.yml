@@ -1,4 +1,4 @@
-name: Build VibeBrowser for Windows
+name: Build VibeBrowser GX for Windows
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vibebrowser-windows-release
+  group: vibebrowser-gx-windows-release
   cancel-in-progress: false
 
 jobs:
@@ -43,44 +43,46 @@ jobs:
           if (-not $installer) {
             throw "Windows installer was not created in release/"
           }
-          if ($installer.Name -ne "VibeBrowser-Setup.exe") {
-            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-Setup.exe" -Force
+          if ($installer.Name -ne "VibeBrowser-GX-Setup.exe") {
+            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-GX-Setup.exe" -Force
           }
-          if (-not (Test-Path "release/VibeBrowser-Setup.exe")) {
-            throw "VibeBrowser-Setup.exe is missing"
+          if (-not (Test-Path "release/VibeBrowser-GX-Setup.exe")) {
+            throw "VibeBrowser-GX-Setup.exe is missing"
           }
 
       - name: Package complete source code
         shell: pwsh
         run: |
-          git archive --format=zip --output=release/VibeBrowser-Source.zip HEAD
-          if (-not (Test-Path "release/VibeBrowser-Source.zip")) {
+          git archive --format=zip --output=release/VibeBrowser-GX-Source.zip HEAD
+          if (-not (Test-Path "release/VibeBrowser-GX-Source.zip")) {
             throw "Source archive was not created"
           }
 
       - name: Upload Windows installer and source archive
         uses: actions/upload-artifact@v4
         with:
-          name: VibeBrowser-Windows-and-Source
+          name: VibeBrowser-GX-Windows-and-Source
           path: |
-            release/VibeBrowser-Setup.exe
-            release/VibeBrowser-Source.zip
+            release/VibeBrowser-GX-Setup.exe
+            release/VibeBrowser-GX-Source.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish downloadable GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: VibeBrowser 0.1.0
+          tag_name: v0.2.0
+          name: VibeBrowser GX 0.2.0
           body: |
-            Первый релиз VibeBrowser для Windows 10/11.
+            VibeBrowser GX for Windows 10/11.
 
-            - VibeBrowser-Setup.exe — установщик Windows.
-            - VibeBrowser-Source.zip — полный исходный код проекта.
+            - VibeBrowser-GX-Setup.exe — Windows installer.
+            - VibeBrowser-GX-Source.zip — complete source code.
+            - GX home shortcuts use recognizable brand logos and website favicons.
+            - Google unusual-traffic pages are identified in the browser status bar; Google network challenges remain controlled by Google.
           files: |
-            release/VibeBrowser-Setup.exe
-            release/VibeBrowser-Source.zip
+            release/VibeBrowser-GX-Setup.exe
+            release/VibeBrowser-GX-Source.zip
           overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
