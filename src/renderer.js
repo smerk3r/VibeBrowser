@@ -1,78 +1,24 @@
 const $ = (id) => document.getElementById(id);
-const tabs = [];
-let activeId = null;
-let nextId = 1;
-const STORAGE_KEY = 'vibebrowser.settings.v1';
-
-function loadSettings(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{bookmarks:[],theme:'dark',profile:'Гость'}}catch{return {bookmarks:[],theme:'dark',profile:'Гость'}}}
-let settings = loadSettings();
-document.body.classList.toggle('light', settings.theme === 'light');
-
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));}
-function normalizeUrl(value){
-  const v=value.trim(); if(!v)return null;
-  if(/^https?:\/\//i.test(v))return v;
-  if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(v))return 'https://'+v;
-  return 'https://www.google.com/search?q='+encodeURIComponent(v);
-}
-function homeMarkup(){return `
-  <section class="home-page">
-    <div class="home-clock" id="clock"></div>
-    <h1 class="home-title">Vibe<span>Browser</span></h1>
-    <p class="home-sub">Твой интернет. Твой ритм.</p>
-    <form class="search-box" id="homeSearch"><input id="homeQuery" placeholder="Искать в интернете или ввести адрес..." autocomplete="off"><button>Найти</button></form>
-    <div class="quick-links">
-      <a class="quick-link" href="https://www.youtube.com"><span class="quick-icon">▶</span>YouTube</a>
-      <a class="quick-link" href="https://www.google.com"><span class="quick-icon">⌕</span>Google</a>
-      <a class="quick-link" href="https://github.com"><span class="quick-icon">⌘</span>GitHub</a>
-      <a class="quick-link" href="https://discord.com"><span class="quick-icon">◈</span>Discord</a>
-    </div>
-    <div class="home-bottom">VIBE HOME · GLASS INTERFACE</div>
-  </section>`;}
-function updateClock(){const el=document.getElementById('clock');if(el)el.textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date()).toUpperCase();}
-function createTab(url=null){
-  const id=nextId++; const tab={id,url,title:url?new URL(url).hostname:'Новая вкладка',view:null,home:!url};
-  tabs.push(tab); renderTabs(); activateTab(id); if(url)navigate(tab,url); else showHome(tab);
-}
-function renderTabs(){
-  $('tabs').innerHTML='';
-  for(const tab of tabs){const el=document.createElement('div');el.className='tab'+(tab.id===activeId?' active':'');
-    const title=document.createElement('span');title.className='tab-title';title.textContent=tab.title;
-    const close=document.createElement('button');close.className='tab-close';close.textContent='×';close.title='Закрыть вкладку';
-    close.addEventListener('click',e=>{e.stopPropagation();closeTab(tab.id)});
-    el.append(title,close);el.addEventListener('click',()=>activateTab(tab.id));$('tabs').append(el);
-  }
-}
-function activateTab(id){activeId=id;const tab=tabs.find(t=>t.id===id);if(!tab)return;
-  for(const t of tabs)if(t.view)t.view.style.display=t.id===id?'block':'none';
-  $('address').value=tab.url||'';renderTabs();$('statusText').textContent=tab.url?'Открыта страница':'Готово';
-}
-function showHome(tab){
-  if(tab.view)tab.view.remove();tab.view=document.createElement('div');tab.view.className='browser-view';tab.view.style.background='transparent';tab.view.innerHTML=homeMarkup();$('viewHost').append(tab.view);
-  tab.home=true;tab.url=null;tab.title='Новая вкладка';updateClock();
-  tab.view.querySelector('#homeSearch').addEventListener('submit',e=>{e.preventDefault();const url=normalizeUrl(tab.view.querySelector('#homeQuery').value);if(url)navigate(tab,url)});
-  tab.view.querySelectorAll('.quick-link').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();navigate(tab,a.href)}));
-}
-function navigate(tab,url){
-  const safe=normalizeUrl(url);if(!safe)return;
-  if(tab.view)tab.view.remove();tab.url=safe;tab.title=new URL(safe).hostname;tab.home=false;
-  const view=document.createElement('webview');view.className='browser-view';view.setAttribute('src',safe);view.setAttribute('allowpopups','false');
-  view.addEventListener('page-title-updated',e=>{tab.title=e.title||tab.title;renderTabs()});
-  view.addEventListener('did-navigate',e=>{tab.url=e.url;if(tab.id===activeId)$('address').value=e.url});
-  view.addEventListener('did-navigate-in-page',e=>{tab.url=e.url;if(tab.id===activeId)$('address').value=e.url});
-  view.addEventListener('did-fail-load',e=>{if(e.errorCode!==-3)$('statusText').textContent='Не удалось загрузить страницу'});
-  tab.view=view;$('viewHost').append(view);activateTab(tab.id);$('address').value=safe;$('statusText').textContent='Загрузка…';
-  view.addEventListener('did-finish-load',()=>{$('statusText').textContent='Готово'});
-}
-function closeTab(id){const index=tabs.findIndex(t=>t.id===id);if(index<0)return;const [tab]=tabs.splice(index,1);if(tab.view)tab.view.remove();if(!tabs.length){createTab();return}if(activeId===id)activateTab(tabs[Math.max(0,index-1)].id);else renderTabs();}
-$('newTab').addEventListener('click',()=>createTab());
-$('addressForm').addEventListener('submit',e=>{e.preventDefault();const tab=tabs.find(t=>t.id===activeId);const url=normalizeUrl($('address').value);if(url)navigate(tab,url)});
-$('back').addEventListener('click',()=>{const t=tabs.find(x=>x.id===activeId);if(t?.view?.canGoBack())t.view.goBack()});
-$('forward').addEventListener('click',()=>{const t=tabs.find(x=>x.id===activeId);if(t?.view?.canGoForward())t.view.goForward()});
-$('reload').addEventListener('click',()=>{const t=tabs.find(x=>x.id===activeId);if(t?.view&&!t.home)t.view.reload();else showHome(t)});
-$('home').addEventListener('click',()=>{const t=tabs.find(x=>x.id===activeId);showHome(t);activateTab(t.id)});
-$('bookmark').addEventListener('click',()=>{const t=tabs.find(x=>x.id===activeId);if(!t?.url)return;settings.bookmarks.push({url:t.url,title:t.title});persist();$('statusText').textContent='Добавлено в закладки'});
-$('themeBtn').addEventListener('click',()=>{settings.theme=settings.theme==='light'?'dark':'light';document.body.classList.toggle('light',settings.theme==='light');persist()});
-$('profileBtn').addEventListener('click',()=>{const name=prompt('Имя профиля:',settings.profile||'Гость');if(name&&name.trim()){settings.profile=name.trim().slice(0,32);$('profileBtn').textContent=settings.profile[0].toUpperCase();persist()}});
-createTab();
-setInterval(updateClock,30000);
+const tabsEl = $('tabs'), viewsEl = $('views'), address = $('address');
+let tabs = [], activeId = null, nextId = 1;
+const HOME = 'vibe://home';
+const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+function normalize(value){const text=value.trim();if(!text)return HOME;if(/^https?:\/\//i.test(text))return text;if(/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/.*)?$/i.test(text)||/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text))return 'https://'+text;return 'https://www.google.com/search?q='+encodeURIComponent(text)}
+function active(){return tabs.find(t=>t.id===activeId)}
+function renderTabs(){tabsEl.innerHTML='';for(const tab of tabs){const el=document.createElement('button');el.className='tab'+(tab.id===activeId?' active':'');el.innerHTML='<span>◉</span><span class="tab-title"></span><span class="tab-close">×</span>';el.querySelector('.tab-title').textContent=tab.title;el.onclick=(e)=>{if(e.target.classList.contains('tab-close'))closeTab(tab.id);else activate(tab.id)};tabsEl.append(el)}}
+function activate(id){activeId=id;tabs.forEach(t=>t.view.classList.toggle('hidden',t.id!==id));const tab=active();address.value=tab.url===HOME?'':tab.url; $('welcome').style.display=tab.url===HOME?'flex':'none';viewsEl.style.display=tab.url===HOME?'none':'block';renderTabs();syncButtons()}
+function syncButtons(){const t=active();$('back').disabled=!t||!t.view.canGoBack();$('forward').disabled=!t||!t.view.canGoForward()}
+function openUrl(value){const tab=active();if(!tab)return;const url=normalize(value);tab.url=url;address.value=url===HOME?'':url;if(url===HOME){tab.view.src='about:blank';tab.title='Новая вкладка';activate(tab.id);return}tab.view.src=url;activate(tab.id)}
+function newTab(url=HOME,isPrivate=false){const id=nextId++;const view=document.createElement('webview');view.className='hidden';view.setAttribute('partition',isPrivate?'vibe-private-'+id:'persist:vibe');view.setAttribute('allowpopups','false');view.setAttribute('webpreferences','contextIsolation=yes,sandbox=yes');viewsEl.append(view);const tab={id,url,title:isPrivate?'Инкогнито':'Новая вкладка',view,isPrivate};tabs.push(tab);view.addEventListener('page-title-updated',e=>{tab.title=e.title||'Страница';renderTabs()});view.addEventListener('did-navigate',e=>{tab.url=e.url; if(activeId===id)address.value=e.url;saveHistory(tab);syncButtons()});view.addEventListener('did-navigate-in-page',e=>{tab.url=e.url;if(activeId===id)address.value=e.url;syncButtons()});view.addEventListener('did-fail-load',e=>{if(e.errorCode!==-3)toast('Не удалось открыть страницу')});view.addEventListener('did-stop-loading',syncButtons);activate(id);if(url!==HOME)openUrl(url);return tab}
+function closeTab(id){const index=tabs.findIndex(t=>t.id===id);if(index<0)return;const wasActive=activeId===id;tabs[index].view.remove();tabs.splice(index,1);if(!tabs.length)newTab();else if(wasActive)activate(tabs[Math.max(0,index-1)].id);else renderTabs()}
+function saveHistory(tab){if(tab.isPrivate||!/^https?:/.test(tab.url))return;const list=read('vibe-history').filter(x=>x.url!==tab.url);list.unshift({url:tab.url,title:tab.title,time:Date.now()});write('vibe-history',list.slice(0,300))}
+$('newTab').onclick=()=>newTab();$('addressForm').onsubmit=e=>{e.preventDefault();openUrl(address.value)};$('searchForm').onsubmit=e=>{e.preventDefault();openUrl($('searchInput').value)};$('back').onclick=()=>active()?.view.goBack();$('forward').onclick=()=>active()?.view.goForward();$('reload').onclick=()=>active()?.view.reload();$('home').onclick=()=>openUrl(HOME);$('private').onclick=()=>{newTab(HOME,true);toast('Приватная вкладка — история не сохраняется')};
+$('bookmark').onclick=()=>{const t=active();if(!t||t.isPrivate||!/^https?:/.test(t.url)){toast('Откройте сайт, чтобы добавить закладку');return}const list=read('vibe-bookmarks');if(!list.some(x=>x.url===t.url)){list.unshift({url:t.url,title:t.title});write('vibe-bookmarks',list);$('bookmark').classList.add('saved');$('bookmark').textContent='★';toast('Добавлено в закладки')}else toast('Уже в закладках')};
+$('downloads').onclick=()=>{const t=active();if(t)t.view.downloadURL(t.url);else toast('Нет активной страницы')};
+$('history').onclick=()=>{const list=read('vibe-history');const text=list.slice(0,30).map(x=>x.title+' — '+x.url).join('\n');alert('Недавняя история\n\n'+(text||'История пока пуста'))};
+$('menu').onclick=()=>{const list=read('vibe-bookmarks');const text=list.map(x=>x.title+' — '+x.url).join('\n');const choice=prompt('VibeBrowser\n1 — Закладки\n2 — Очистить историю\n3 — О приложении');if(choice==='1')alert('Закладки\n\n'+(text||'Пока пусто'));if(choice==='2'){write('vibe-history',[]);toast('История очищена')}if(choice==='3')alert('VibeBrowser 1.0.0\nChromium engine • Electron')};
+document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>openUrl(b.dataset.url));
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='l'){e.preventDefault();address.focus();address.select()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='t'){e.preventDefault();newTab()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='w'){e.preventDefault();closeTab(activeId)}if(e.key==='Escape'&&document.activeElement===address)address.blur()});
+newTab();

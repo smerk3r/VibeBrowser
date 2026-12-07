@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 const path = require('node:path');
 
 function createWindow() {
@@ -6,8 +6,8 @@ function createWindow() {
     width: 1440,
     height: 900,
     minWidth: 900,
-    minHeight: 620,
-    backgroundColor: '#0b0d16',
+    minHeight: 600,
+    backgroundColor: '#0d0d14',
     title: 'VibeBrowser',
     autoHideMenuBar: true,
     webPreferences: {
@@ -18,26 +18,37 @@ function createWindow() {
       webviewTag: true
     }
   });
+
+  win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+    webPreferences.sandbox = true;
+    if (!/^https?:\/\//i.test(params.src || '')) event.preventDefault();
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
-ipcMain.handle('vibe:open-external', async (_event, url) => {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      await shell.openExternal(parsed.toString());
-      return true;
-    }
-  } catch {}
-  return false;
-});
-
 app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(['media', 'geolocation', 'notifications'].includes(permission));
+  });
+  app.on('web-contents-created', (_event, contents) => {
+    contents.on('will-navigate', (event, url) => {
+      if (contents.getType() === 'webview' && !/^https?:\/\//i.test(url)) event.preventDefault();
+    });
+  });
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

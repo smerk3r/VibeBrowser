@@ -1,88 +1,36 @@
 name: Build VibeBrowser for Windows
-
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, rebuild/v1]
     paths:
-      - "src/**"
-      - "android/**"
-      - "docs/vibebaza/**"
-      - "package.json"
-      - ".github/workflows/build-windows.yml"
-
+      - 'package.json'
+      - 'src/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
 permissions:
   contents: write
-
-concurrency:
-  group: vibebrowser-windows-release
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
+          node-version: 22
       - name: Install dependencies
         run: npm install
-
-      - name: Build installer
+      - name: Build Windows installer
         run: npm run dist
-
-      - name: Give installer a stable filename
-        shell: pwsh
-        run: |
-          $installer = Get-ChildItem -Path release -Filter *.exe | Select-Object -First 1
-          if (-not $installer) {
-            throw "Windows installer was not created in release/"
-          }
-          if ($installer.Name -ne "VibeBrowser-Setup.exe") {
-            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-Setup.exe" -Force
-          }
-          if (-not (Test-Path "release/VibeBrowser-Setup.exe")) {
-            throw "VibeBrowser-Setup.exe is missing"
-          }
-
-      - name: Package complete source code
-        shell: pwsh
-        run: |
-          git archive --format=zip --output=release/VibeBrowser-Source.zip HEAD
-          if (-not (Test-Path "release/VibeBrowser-Source.zip")) {
-            throw "Source archive was not created"
-          }
-
-      - name: Upload Windows installer and source archive
+      - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: VibeBrowser-Windows-and-Source
-          path: |
-            release/VibeBrowser-Setup.exe
-            release/VibeBrowser-Source.zip
+          name: VibeBrowser-Windows-Setup
+          path: dist/VibeBrowser-Setup.exe
           if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish downloadable GitHub Release
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: VibeBrowser 0.1.0
-          body: |
-            Первый релиз VibeBrowser для Windows 10/11.
-
-            - VibeBrowser-Setup.exe — установщик Windows.
-            - VibeBrowser-Source.zip — полный исходный код проекта.
-          files: |
-            release/VibeBrowser-Setup.exe
-            release/VibeBrowser-Source.zip
-          overwrite_files: true
-          make_latest: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: dist/VibeBrowser-Setup.exe

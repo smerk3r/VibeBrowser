@@ -8,33 +8,48 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">V</span><span>Vibe<span class="brand-light">Browser</span></span></div>
-      <div class="window-actions"><button id="themeBtn" class="icon-btn" title="Сменить тему">◐</button></div>
-    </header>
-    <nav class="tabs-row">
-      <div id="tabs" class="tabs"></div>
-      <button id="newTab" class="new-tab" title="Новая вкладка">＋</button>
-    </nav>
-    <section class="toolbar">
-      <div class="nav-buttons">
-        <button id="back" class="icon-btn" title="Назад">←</button>
-        <button id="forward" class="icon-btn" title="Вперёд">→</button>
-        <button id="reload" class="icon-btn" title="Обновить">↻</button>
-        <button id="home" class="icon-btn" title="Домой">⌂</button>
-      </div>
-      <form id="addressForm" class="address-wrap">
-        <span class="secure">⌕</span>
-        <input id="address" autocomplete="off" spellcheck="false" placeholder="Введите адрес или поисковый запрос">
-        <button type="submit" class="go-btn">Перейти</button>
+  <header class="top">
+    <div class="brand"><span class="brand-mark">V</span><span>Vibe<span class="brand-light">Browser</span></span></div>
+    <div class="tabs" id="tabs"></div>
+    <button class="new-tab" id="newTab" title="Новая вкладка">＋</button>
+    <div class="window-dots"><i></i><i></i><i></i></div>
+  </header>
+  <nav class="toolbar">
+    <button class="tool" id="back" title="Назад">←</button>
+    <button class="tool" id="forward" title="Вперёд">→</button>
+    <button class="tool" id="reload" title="Обновить">↻</button>
+    <button class="tool home" id="home" title="Домой">⌂</button>
+    <form id="addressForm" class="address-wrap">
+      <span class="lock">⌕</span>
+      <input id="address" autocomplete="off" spellcheck="false" placeholder="Введите адрес или поисковый запрос">
+      <button class="bookmark" id="bookmark" type="button" title="Добавить закладку">☆</button>
+    </form>
+    <button class="tool" id="downloads" title="Загрузки">↓</button>
+    <button class="tool" id="history" title="История">◷</button>
+    <button class="tool" id="private" title="Приватная вкладка">◉</button>
+    <button class="tool menu" id="menu" title="Меню">⋯</button>
+  </nav>
+  <main id="stage">
+    <section class="welcome" id="welcome">
+      <div class="welcome-logo">V</div>
+      <p class="eyebrow">YOUR SPACE ON THE INTERNET</p>
+      <h1>Всё начинается <span>здесь.</span></h1>
+      <p class="sub">Быстрый доступ к тому, что важно.</p>
+      <form id="searchForm" class="search">
+        <span>⌕</span><input id="searchInput" placeholder="Поиск в интернете или адрес сайта" autocomplete="off">
+        <button type="submit">Найти <b>↗</b></button>
       </form>
-      <button id="bookmark" class="icon-btn" title="Добавить закладку">☆</button>
-      <button id="profileBtn" class="profile-btn" title="Профиль">Г</button>
+      <div class="quick-links">
+        <button data-url="https://youtube.com"><span class="q-icon red">▶</span>YouTube</button>
+        <button data-url="https://google.com"><span class="q-icon blue">G</span>Google</button>
+        <button data-url="https://github.com"><span class="q-icon">⌘</span>GitHub</button>
+        <button data-url="https://discord.com"><span class="q-icon violet">◈</span>Discord</button>
+      </div>
+      <div class="welcome-foot">VIBEBROWSER <span>•</span> MADE FOR YOUR FLOW</div>
     </section>
-    <main id="viewHost" class="view-host"></main>
-    <footer class="statusbar"><span><i class="status-dot"></i> VibeBrowser · ранняя версия</span><span id="statusText">Готово</span></footer>
-  </div>
+    <div id="views"></div>
+  </main>
+  <div class="toast" id="toast"></div>
   <script src="renderer.js"></script>
 </body>
 </html>

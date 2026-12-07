@@ -1,5 +1,5 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge } = require('electron');
 
 contextBridge.exposeInMainWorld('vibe', {
-  openExternal: (url) => ipcRenderer.invoke('vibe:open-external', url)
+  version: '1.0.0'
 });
