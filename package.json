@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "ru.vibe.browser.gx",
-    "productName": "VibeBrowser GX Alpha",
+    "productName": "VibeBrowser GX",
     "directories": {
       "output": "release"
     },
@@ -33,7 +33,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "uninstallDisplayName": "VibeBrowser GX Alpha",
+      "uninstallDisplayName": "VibeBrowser GX",
       "deleteAppDataOnUninstall": false
     }
   }
