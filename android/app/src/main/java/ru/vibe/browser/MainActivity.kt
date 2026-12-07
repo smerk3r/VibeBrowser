@@ -110,10 +110,10 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.safeBrowsingEnabled = true
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    progress.visibility = View.VISIBLE
+                    this@MainActivity.progress.visibility = View.VISIBLE
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress.visibility = View.GONE
+                    this@MainActivity.progress.visibility = View.GONE
                     if (!url.isNullOrBlank()) address.setText(url)
                 }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -123,9 +123,9 @@ class MainActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.layoutParams = progress.layoutParams.apply { width = (resources.displayMetrics.widthPixels * newProgress / 100) }
-                    progress.requestLayout()
-                    progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+                    this@MainActivity.progress.layoutParams = this@MainActivity.progress.layoutParams.apply { width = (resources.displayMetrics.widthPixels * newProgress / 100) }
+                    this@MainActivity.progress.requestLayout()
+                    this@MainActivity.progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
                 }
             }
         }
