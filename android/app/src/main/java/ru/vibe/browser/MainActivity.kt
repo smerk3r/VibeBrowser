@@ -26,9 +26,9 @@ class MainActivity : Activity() {
     private lateinit var page: LinearLayout
     private var tabCount = 1
 
-    private val bg = Color.rgb(12, 9, 25)
-    private val panel = Color.rgb(30, 22, 52)
-    private val purple = Color.rgb(151, 62, 255)
+    private val bg = Color.rgb(9, 11, 20)
+    private val panel = Color.rgb(26, 30, 48)
+    private val purple = Color.rgb(255, 49, 87)
     private val white = Color.WHITE
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,14 +49,14 @@ class MainActivity : Activity() {
             setPadding(2, 8, 2, 12)
         }
         val logo = TextView(this).apply {
-            text = "◆"
+            text = "V"
             textSize = 25f
             setTextColor(purple)
             typeface = Typeface.DEFAULT_BOLD
         }
         header.addView(logo)
         header.addView(TextView(this).apply {
-            text = " VibeBrowser "
+            "text = " VibeBrowser"
             textSize = 21f
             setTextColor(white)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -181,9 +181,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         })
         box.addView(TextView(this).apply {
-            text = "Быстрый. Красивый. Твой."
+            text = "ТВОЙ ИНТЕРНЕТ. ТВОЙ РИТМ."
             textSize = 14f
-            setTextColor(Color.rgb(190, 151, 255))
+            setTextColor(Color.rgb(255, 150, 169))
             gravity = Gravity.CENTER
             setPadding(0, 4, 0, 28)
         })
@@ -214,7 +214,7 @@ class MainActivity : Activity() {
         android.graphics.drawable.GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius
-            setStroke(1, Color.rgb(75, 43, 119))
+            setStroke(1, Color.rgb(83, 39, 54))
         }
 
     private fun showHome() {
