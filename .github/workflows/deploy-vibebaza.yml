@@ -1,10 +1,6 @@
 name: Deploy VibeBaza site
 
 on:
-  push:
-    paths:
-      - "docs/vibebaza/**"
-      - ".github/workflows/deploy-vibebaza.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,8 +23,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
