@@ -1,22 +1,20 @@
-# VibeBrowser for Android
+# VibeBrowser GX — Android
 
-Early Android starter for VibeBrowser.
+Android build of VibeBrowser GX. This project lives in the same `VibeBrowser` repository.
 
-## Current features
-- Android WebView browser shell
-- Google search as the default search engine
-- Address bar with URL detection and search fallback
-- Back, forward, and reload controls
-- Vibe purple/pink app icon
+## Build APK
+1. Open the `android` folder in Android Studio, or run `gradle :app:assembleDebug`.
+2. The APK is created at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Build
-Open the `android` folder in Android Studio, or run:
+A GitHub Actions workflow builds the debug APK on pushes affecting `android/` and can also be started manually from the Actions tab. Download the generated APK from the workflow run's **Artifacts** section.
 
-```bash
-gradle :app:assembleDebug
-```
+## Current Android build
+- Native Android app shell with a dark purple VibeBrowser GX interface
+- WebView-based browsing with JavaScript, DOM storage and Safe Browsing
+- Google search fallback in the address bar
+- Back, forward, home and reload controls
+- Home shortcuts for YouTube, Discord and GitHub
+- Share current page and basic tab counter
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Important status
-This is an initial browser shell, not a finished production browser. Tab management, bookmarks, downloads UI, profiles, sync, and a working VibeMail service are not implemented yet. Real `@vibe.ru` mail requires ownership of the domain, DNS/MX records, a mail provider/server, and a secure backend. Never treat a visual mail screen as a real mailbox until that infrastructure is deployed and tested.
+## Status
+This is an early Android build. Multi-tab session management, bookmarks, downloads manager, full settings, sync and production hardening are still planned. Do not treat the tab counter as full independent tab management yet.
