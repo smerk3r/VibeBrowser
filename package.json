@@ -1,7 +1,7 @@
 {
-  "name": "vibebrowser",
-  "version": "0.1.0",
-  "description": "VibeBrowser — glass-style desktop browser",
+  "name": "vibebrowser-gx",
+  "version": "0.2.0",
+  "description": "VibeBrowser GX — gaming-style desktop browser",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -12,8 +12,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "ru.vibe.browser",
-    "productName": "VibeBrowser",
+    "appId": "ru.vibe.browser.gx",
+    "productName": "VibeBrowser GX",
     "directories": {
       "output": "release"
     },
@@ -29,7 +29,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "uninstallDisplayName": "VibeBrowser",
+      "uninstallDisplayName": "VibeBrowser GX",
       "deleteAppDataOnUninstall": false
     }
   }
