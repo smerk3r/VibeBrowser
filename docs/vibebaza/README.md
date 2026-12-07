@@ -1,16 +1,26 @@
 # VibeBaza website
 
-Static project catalogue designed for the custom domain `vibebaza.ru`.
+Static project catalogue and Vibe ID interface prototype for the custom domain \`vibebaza.ru\`.
+
+## Included
+- Responsive VibeBaza landing page with VibeBrowser, VibeAI, VibeLauncher, VibeGram and VibeMail project cards.
+- Vibe ID explanation and Vibe badge catalogue.
+- Vibe Control admin-panel **demo** at \`/admin/\`: sample users, roles, badge assignment and local audit list.
+- The demo stores sample changes in the current browser's localStorage only. It is not connected to a live account database and must not be used to manage real users.
 
 ## GitHub Pages setup
-1. In repository Settings → Pages, select GitHub Actions as the build and deployment source.
-2. Add the custom domain `vibebaza.ru` in Pages settings if GitHub does not pick it up from CNAME.
-3. At the domain registrar, configure the DNS records required by GitHub Pages and enable HTTPS after DNS verification.
-4. Keep `CNAME` containing exactly `vibebaza.ru`.
+1. Open repository Settings → Pages.
+2. Select **GitHub Actions** as the build and deployment source.
+3. Run the **Deploy VibeBaza site** workflow from Actions.
+4. Add custom domain \`vibebaza.ru\` in Pages settings if it is not picked up from the \`CNAME\` file.
+5. At the domain registrar, configure the DNS records required by GitHub Pages and enable HTTPS after DNS verification.
 
-The page links to the Vibe Telegram channel and currently known project repositories. Projects without confirmed public URLs are presented as project information, not fake download links.
+The deployment workflow is manual because the connected GitHub integration cannot enable Pages through the repository API. Pages must first be enabled by the repository owner in Settings.
 
-## Verification and mail notes
-The checkmarks on the page are illustrative only. A real verification badge must be granted by a trusted backend after verifying official app signing/package identity or an authorized owner account; never grant it just because a nickname contains “Vibe”.
+## Owner email and badges
+The reserved alias \`owner@vibe.ru\` is intended to normalize to canonical account address \`owner@vibe.dev\` only for the already verified owner identity. It must not be available to ordinary users. Other users' \`@vibe.ru\` addresses are not rewritten.
 
-`owner@vibe.dev` is displayed as the requested owner contact address. It will only receive mail after the `vibe.dev` domain and its mail service are configured. This site does not create that mailbox or issue verification credentials.
+The badge catalogue is illustrative. Actual roles and badges must come from a trusted backend; a nickname containing “Vibe” is not proof. See [VERIFICATION.md](VERIFICATION.md) for the full rules.
+
+## Mail limitation
+This static site does not create mailboxes or send/receive mail. A real VibeMail service requires a backend, database, controlled domain, DNS records and a mail provider. \`owner@vibe.dev\` will receive messages only after that infrastructure is configured.
