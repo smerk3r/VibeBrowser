@@ -21,7 +21,7 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var address: EditText
-    private lateinit var progress: View
+    private lateinit var progress: TextView
     private lateinit var home: View
     private lateinit var page: LinearLayout
     private var tabCount = 1
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
             setPadding(12, 0, 6, 0)
-            background = rounded(panel, 28)
+            background = rounded(panel, 28f)
         }
         address = EditText(this).apply {
             hint = "Поиск или адрес сайта"
@@ -93,7 +93,7 @@ class MainActivity : Activity() {
         addressRow.addView(chip("➜") { navigate() })
         root.addView(addressRow)
 
-        progress = View(this).apply { setBackgroundColor(purple); visibility = View.GONE }
+        progress = TextView(this).apply { setBackgroundColor(purple); visibility = View.GONE }
         root.addView(progress, LinearLayout.LayoutParams(0, 2))
 
         page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -189,12 +189,12 @@ class MainActivity : Activity() {
         })
         val search = EditText(this).apply {
             hint = "Искать в Google"
-            singleLine = true
+            setSingleLine(true)
             textSize = 15f
             setTextColor(white)
             setHintTextColor(Color.LTGRAY)
             setPadding(18, 4, 18, 4)
-            background = rounded(panel, 26)
+            background = rounded(panel, 26f)
             imeOptions = EditorInfo.IME_ACTION_GO
             setOnEditorActionListener { _, _, _ -> address.setText(text); navigate(); true }
         }
