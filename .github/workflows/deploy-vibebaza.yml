@@ -1,32 +1,41 @@
-name: Deploy VibeBaza site
+name: VibeBaza site check
 
 on:
+  push:
+    paths:
+      - "docs/vibebaza/**"
+      - ".github/workflows/deploy-vibebaza.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: vibebaza-check
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - name: Check required site files
+        run: |
+          test -s docs/vibebaza/index.html
+          test -s docs/vibebaza/style.css
+          test -s docs/vibebaza/app.js
+          test -s docs/vibebaza/admin/index.html
+          test -s docs/vibebaza/admin/admin.css
+          test -s docs/vibebaza/admin/admin.js
+      - name: Check JavaScript syntax
+        run: |
+          node --check docs/vibebaza/app.js
+          node --check docs/vibebaza/admin/admin.js
+      - name: Upload VibeBaza site preview
+        uses: actions/upload-artifact@v4
         with:
-          path: docs/vibebaza
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: VibeBaza-site-preview
+          path: docs/vibebaza/
+          if-no-files-found: error
+          retention-days: 14
