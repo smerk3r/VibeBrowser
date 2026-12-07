@@ -1,27 +1,31 @@
 {
   "name": "vibebrowser-gx",
-  "version": "0.2.0",
+  "version": "0.3.0-alpha.1",
   "description": "VibeBrowser GX — gaming-style desktop browser",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --publish never"
+    "make-icon": "node scripts/make-icon.js",
+    "dist": "npm run make-icon && electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^34.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.33.5"
   },
   "build": {
     "appId": "ru.vibe.browser.gx",
-    "productName": "VibeBrowser GX",
+    "productName": "VibeBrowser GX Alpha",
     "directories": {
       "output": "release"
     },
     "files": [
       "src/**/*",
+      "assets/vibe-icon.ico",
       "package.json"
     ],
     "win": {
+      "icon": "assets/vibe-icon.ico",
       "target": "nsis"
     },
     "nsis": {
@@ -29,7 +33,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "uninstallDisplayName": "VibeBrowser GX",
+      "uninstallDisplayName": "VibeBrowser GX Alpha",
       "deleteAppDataOnUninstall": false
     }
   }
