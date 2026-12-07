@@ -38,3 +38,8 @@ AI-чат, регистрация по почте, подтверждение em
 ## Репозиторий
 
 https://github.com/smerk3r/VibeBrowser
+
+
+## Build artifact
+
+The Windows installer is named `VibeBrowser-GX-Setup.exe`. The generated app icon is packaged with the application and used for the Windows executable and installer.
