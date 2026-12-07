@@ -7,8 +7,10 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 620,
-    backgroundColor: '#0b0d16',
-    title: 'VibeBrowser',
+    show: false,
+    backgroundColor: '#090b14',
+    title: 'VibeBrowser GX Alpha',
+    icon: path.join(__dirname, '..', 'assets', 'vibe-icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -18,6 +20,7 @@ function createWindow() {
       webviewTag: true
     }
   });
+  win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
