@@ -1,11 +1,12 @@
 package ru.vibe.browser
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -15,21 +16,25 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var address: EditText
-    private lateinit var progress: TextView
-    private lateinit var home: View
+    private lateinit var progress: View
     private lateinit var page: LinearLayout
+    private lateinit var home: View
     private var tabCount = 1
 
     private val bg = Color.rgb(9, 11, 20)
     private val panel = Color.rgb(26, 30, 48)
-    private val purple = Color.rgb(255, 49, 87)
-    private val white = Color.WHITE
+    private val panel2 = Color.rgb(35, 40, 61)
+    private val accent = Color.rgb(255, 49, 87)
+    private val pink = Color.rgb(255, 150, 169)
+    private val white = Color.rgb(244, 245, 255)
+    private val muted = Color.rgb(146, 153, 181)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,66 +45,73 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(14, 8, 14, 8)
+            setPadding(dp(16), dp(8), dp(16), dp(6))
         }
 
         val header = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
-            setPadding(2, 8, 2, 12)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(8), dp(2), dp(14))
         }
-        val logo = TextView(this).apply {
+        val mark = TextView(this).apply {
             text = "V"
             textSize = 25f
-            setTextColor(purple)
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply {
+                setColor(accent)
+                cornerRadius = dp(12).toFloat()
+            }
         }
-        header.addView(logo)
-        header.addView(TextView(this).apply {
-            text = "VibeBrowser"
-            textSize = 21f
-            setTextColor(white)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(chip("＋") { showHome() })
-        header.addView(chip("▢ $tabCount") {
-            tabCount++
-            Toast.makeText(this, "Вкладок: $tabCount", Toast.LENGTH_SHORT).show()
+        header.addView(mark, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+        }
+        brand.addView(label("VibeBrowser GX", 18f, white, true))
+        brand.addView(label("ТВОЙ ИНТЕРНЕТ. ТВОЙ РИТМ.", 9f, muted, true))
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(pill("＋") { showHome() })
+        header.addView(pill("ВКЛАДКИ  $tabCount") {
+            Toast.makeText(this, "Открыто вкладок: $tabCount", Toast.LENGTH_SHORT).show()
         })
         root.addView(header)
 
         val addressRow = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
-            setPadding(12, 0, 6, 0)
-            background = rounded(panel, 28f)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), 0, dp(7), 0)
+            background = rounded(panel, 22f, Color.rgb(53, 58, 82))
         }
         address = EditText(this).apply {
             hint = "Поиск или адрес сайта"
             setSingleLine(true)
             textSize = 14f
             setTextColor(white)
-            setHintTextColor(Color.LTGRAY)
+            setHintTextColor(muted)
             setBackgroundColor(Color.TRANSPARENT)
             imeOptions = EditorInfo.IME_ACTION_GO
-            setPadding(4, 0, 4, 0)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setPadding(dp(2), 0, dp(4), 0)
             setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_GO || action == EditorInfo.IME_ACTION_DONE) {
-                    navigate(); true
+                    navigate()
+                    true
                 } else false
             }
         }
-        addressRow.addView(address, LinearLayout.LayoutParams(0, 50, 1f))
-        addressRow.addView(chip("➜") { navigate() })
+        addressRow.addView(address, LinearLayout.LayoutParams(0, dp(50), 1f))
+        addressRow.addView(pill("GO") { navigate() })
         root.addView(addressRow)
 
-        progress = TextView(this).apply { setBackgroundColor(purple); visibility = View.GONE }
-        root.addView(progress, LinearLayout.LayoutParams(0, 2))
+        progress = View(this).apply { setBackgroundColor(accent); visibility = View.GONE }
+        root.addView(progress, LinearLayout.LayoutParams(0, dp(2)))
 
         page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         home = createHome()
         web = WebView(this).apply {
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(bg)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
@@ -107,25 +119,28 @@ class MainActivity : Activity() {
             settings.loadWithOverviewMode = true
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.safeBrowsingEnabled = true
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                settings.safeBrowsingEnabled = true
+            }
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    this@MainActivity.progress.visibility = View.VISIBLE
+                    progress.visibility = View.VISIBLE
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    this@MainActivity.progress.visibility = View.GONE
+                    progress.visibility = View.GONE
                     if (!url.isNullOrBlank()) address.setText(url)
                 }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val uri = request?.url ?: return false
-                    return if (uri.scheme == "http" || uri.scheme == "https") false else true
+                    return uri.scheme != "http" && uri.scheme != "https"
                 }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    this@MainActivity.progress.layoutParams = this@MainActivity.progress.layoutParams.apply { width = (resources.displayMetrics.widthPixels * newProgress / 100) }
-                    this@MainActivity.progress.requestLayout()
-                    this@MainActivity.progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+                    val width = (resources.displayMetrics.widthPixels * newProgress / 100).coerceAtLeast(0)
+                    progress.layoutParams = progress.layoutParams.apply { this.width = width }
+                    progress.requestLayout()
+                    progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
                 }
             }
         }
@@ -135,87 +150,169 @@ class MainActivity : Activity() {
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 4)
+            setPadding(0, dp(8), 0, dp(3))
         }
-        bottom.addView(chip("‹") { if (web.canGoBack()) web.goBack() else showHome() }, weight())
-        bottom.addView(chip("›") { if (web.canGoForward()) web.goForward() }, weight())
-        bottom.addView(chip("⌂") { showHome() }, weight())
-        bottom.addView(chip("↻") { web.reload() }, weight())
-        bottom.addView(chip("⋮") { showMenu() }, weight())
+        bottom.addView(navButton("НАЗАД") { if (web.canGoBack()) web.goBack() else showHome() }, navWeight())
+        bottom.addView(navButton("ВПЕРЁД") { if (web.canGoForward()) web.goForward() }, navWeight())
+        bottom.addView(navButton("ДОМОЙ") { showHome() }, navWeight())
+        bottom.addView(navButton("ОБНОВИТЬ") { web.reload() }, navWeight())
+        bottom.addView(navButton("МЕНЮ") { showMenu() }, navWeight())
         root.addView(bottom)
 
         setContentView(root)
         showHome()
     }
 
-    private fun weight() = LinearLayout.LayoutParams(0, 48, 1f)
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun chip(label: String, action: () -> Unit): TextView =
+    private fun label(textValue: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
-            text = label
-            textSize = 19f
+            text = textValue
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+        }
+
+    private fun rounded(color: Int, radius: Float, stroke: Int = Color.TRANSPARENT) =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius.toInt()).toFloat()
+            if (stroke != Color.TRANSPARENT) setStroke(dp(1), stroke)
+        }
+
+    private fun pill(textValue: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = textValue
+            textSize = 11f
             gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            setPadding(12, 8, 12, 8)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = rounded(panel2, 16f)
+            setOnClickListener { action() }
+        }
+
+    private fun navWeight() = LinearLayout.LayoutParams(0, dp(46), 1f)
+
+    private fun navButton(title: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = title
+            textSize = 9f
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(muted)
+            setPadding(dp(2), dp(6), dp(2), dp(6))
             setOnClickListener { action() }
         }
 
     private fun createHome(): View {
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(18, 24, 18, 24)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(18), dp(38), dp(18), dp(24))
         }
-        box.addView(TextView(this).apply {
+
+        val logo = TextView(this).apply {
             text = "V"
-            textSize = 76f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(purple)
+            textSize = 54f
             gravity = Gravity.CENTER
-        })
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(accent, Color.rgb(255, 107, 133))
+            ).apply { cornerRadius = dp(25).toFloat() }
+        }
+        box.addView(logo, LinearLayout.LayoutParams(dp(88), dp(88)))
+
         box.addView(TextView(this).apply {
             text = "VibeBrowser GX"
-            textSize = 27f
+            textSize = 28f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(white)
             gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(4))
         })
         box.addView(TextView(this).apply {
             text = "ТВОЙ ИНТЕРНЕТ. ТВОЙ РИТМ."
-            textSize = 14f
-            setTextColor(Color.rgb(255, 150, 169))
+            textSize = 11f
+            letterSpacing = 0.12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(pink)
             gravity = Gravity.CENTER
-            setPadding(0, 4, 0, 28)
+            setPadding(0, 0, 0, dp(30))
         })
+
+        val searchBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), 0, dp(8), 0)
+            background = rounded(panel, 20f, Color.rgb(53, 58, 82))
+        }
         val search = EditText(this).apply {
             hint = "Искать в Google"
             setSingleLine(true)
-            textSize = 15f
+            textSize = 14f
             setTextColor(white)
-            setHintTextColor(Color.LTGRAY)
-            setPadding(18, 4, 18, 4)
-            background = rounded(panel, 26f)
+            setHintTextColor(muted)
+            setBackgroundColor(Color.TRANSPARENT)
             imeOptions = EditorInfo.IME_ACTION_GO
-            setOnEditorActionListener { _, _, _ -> address.setText(text); navigate(); true }
+            setPadding(dp(2), 0, dp(4), 0)
+            setOnEditorActionListener { _, _, _ ->
+                address.setText(text)
+                navigate()
+                true
+            }
         }
-        box.addView(search, LinearLayout.LayoutParams(-1, 54))
-        val shortcuts = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, 24, 0, 0)
-        }
-        listOf("YouTube" to "https://youtube.com", "Discord" to "https://discord.com", "GitHub" to "https://github.com").forEach { (name, url) ->
-            shortcuts.addView(chip(name) { load(url) }, LinearLayout.LayoutParams(0, 54, 1f))
-        }
-        box.addView(shortcuts)
-        return box
-    }
+        searchBox.addView(search, LinearLayout.LayoutParams(0, dp(54), 1f))
+        searchBox.addView(pill("ПОИСК") {
+            address.setText(search.text)
+            navigate()
+        })
+        box.addView(searchBox, LinearLayout.LayoutParams(-1, -2))
 
-    private fun rounded(color: Int, radius: Float): android.graphics.drawable.GradientDrawable =
-        android.graphics.drawable.GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radius
-            setStroke(1, Color.rgb(83, 39, 54))
+        box.addView(TextView(this).apply {
+            text = "БЫСТРЫЙ ДОСТУП"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(muted)
+            letterSpacing = 0.12f
+            setPadding(dp(2), dp(30), 0, dp(12))
+        })
+
+        val sites = listOf(
+            "YouTube" to "https://youtube.com",
+            "Discord" to "https://discord.com",
+            "GitHub" to "https://github.com"
+        )
+        sites.forEach { (name, url) ->
+            val card = TextView(this).apply {
+                text = "$name   ›"
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(white)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), 0, dp(18), 0)
+                background = rounded(panel, 16f)
+                setOnClickListener { load(url) }
+            }
+            val lp = LinearLayout.LayoutParams(-1, dp(54))
+            lp.bottomMargin = dp(9)
+            box.addView(card, lp)
         }
+
+        box.addView(TextView(this).apply {
+            text = "VIBEBROWSER GX  •  ANDROID"
+            textSize = 9f
+            letterSpacing = 0.12f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, 0)
+        })
+        scroll.addView(box)
+        return scroll
+    }
 
     private fun showHome() {
         page.removeAllViews()
@@ -249,11 +346,11 @@ class MainActivity : Activity() {
                     0 -> { tabCount++; showHome() }
                     1 -> showHome()
                     2 -> {
-                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_TEXT, web.url ?: "")
+                            putExtra(Intent.EXTRA_TEXT, web.url ?: "")
                         }
-                        startActivity(android.content.Intent.createChooser(send, "Поделиться"))
+                        startActivity(Intent.createChooser(send, "Поделиться"))
                     }
                     3 -> Toast.makeText(this, "Настройки появятся в следующем обновлении", Toast.LENGTH_SHORT).show()
                 }
