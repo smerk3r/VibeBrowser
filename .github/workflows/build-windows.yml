@@ -6,8 +6,9 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "android/**"
+      - "docs/vibebaza/**"
       - "package.json"
-      - "package-lock.json"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -49,11 +50,21 @@ jobs:
             throw "VibeBrowser-Setup.exe is missing"
           }
 
-      - name: Upload installer to workflow artifacts
+      - name: Package complete source code
+        shell: pwsh
+        run: |
+          git archive --format=zip --output=release/VibeBrowser-Source.zip HEAD
+          if (-not (Test-Path "release/VibeBrowser-Source.zip")) {
+            throw "Source archive was not created"
+          }
+
+      - name: Upload Windows installer and source archive
         uses: actions/upload-artifact@v4
         with:
-          name: VibeBrowser-Windows-Installer
-          path: release/VibeBrowser-Setup.exe
+          name: VibeBrowser-Windows-and-Source
+          path: |
+            release/VibeBrowser-Setup.exe
+            release/VibeBrowser-Source.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -63,12 +74,13 @@ jobs:
           tag_name: v0.1.0
           name: VibeBrowser 0.1.0
           body: |
-            Первый установщик VibeBrowser для Windows 10/11.
+            Первый релиз VibeBrowser для Windows 10/11.
 
-            **Скачать:** VibeBrowser-Setup.exe
-
-            Установка: запустите файл и выберите папку установки.
-          files: release/VibeBrowser-Setup.exe
+            - VibeBrowser-Setup.exe — установщик Windows.
+            - VibeBrowser-Source.zip — полный исходный код проекта.
+          files: |
+            release/VibeBrowser-Setup.exe
+            release/VibeBrowser-Source.zip
           overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
