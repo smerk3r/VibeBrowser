@@ -1,6 +1,6 @@
 {
   "name": "vibebrowser-gx",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "VibeBrowser GX — gaming-style desktop browser",
   "main": "src/main.js",
   "scripts": {
