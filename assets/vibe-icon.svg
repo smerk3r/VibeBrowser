@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="base" x1="58" y1="30" x2="450" y2="490" gradientUnits="userSpaceOnUse"><stop stop-color="#29202a"/><stop offset=".48" stop-color="#11131d"/><stop offset="1" stop-color="#08090f"/></linearGradient>
+ <linearGradient id="red" x1="104" y1="83" x2="408" y2="438" gradientUnits="userSpaceOnUse"><stop stop-color="#ff9aab"/><stop offset=".28" stop-color="#ff365f"/><stop offset=".72" stop-color="#e20b3d"/><stop offset="1" stop-color="#8d092c"/></linearGradient>
+ <linearGradient id="shine" x1="150" y1="85" x2="354" y2="424" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="30" y="20" width="460" height="480" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="17"/></filter>
+ </defs>
+ <rect x="28" y="28" width="456" height="456" rx="118" fill="#ff174d" opacity=".22" filter="url(#shadow)"/>
+ <rect x="28" y="28" width="456" height="456" rx="118" fill="url(#base)" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
+ <path d="M92 150Q92 92 150 92H362Q420 92 420 150V362Q420 420 362 420H150Q92 420 92 362Z" fill="none" stroke="#ff4168" stroke-opacity=".24" stroke-width="2"/>
+ <path d="M122 143 207 143 267 295 331 143 397 143 292 373 231 373Z" fill="url(#red)" stroke="#ffb2c0" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M122 143 207 143 267 295 331 143 397 143 292 373 231 373Z" fill="url(#shine)" opacity=".4"/>
+ <path d="M148 165H190L257 330 231 373Z" fill="#fff" opacity=".08"/>
+ <path d="M328 143H397L292 373 260 373Z" fill="#65051f" opacity=".2"/>
+ <circle cx="376" cy="111" r="8" fill="#ff9aaa"/>
+ <circle cx="399" cy="134" r="4" fill="#fff" opacity=".8"/>
+</svg>
