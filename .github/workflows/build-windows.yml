@@ -33,6 +33,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Read release version
+        id: app_version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
       - name: Build installer
         run: npm run dist
 
@@ -71,10 +78,11 @@ jobs:
       - name: Publish downloadable GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: VibeBrowser GX 0.2.0
+          tag_name: v${{ steps.app_version.outputs.version }}
+          name: VibeBrowser GX ${{ steps.app_version.outputs.version }}
           body: |
             VibeBrowser GX for Windows 10/11.
+            Version: ${{ steps.app_version.outputs.version }}
 
             - VibeBrowser-GX-Setup.exe — Windows installer.
             - VibeBrowser-GX-Source.zip — complete source code.
