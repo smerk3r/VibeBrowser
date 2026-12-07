@@ -9,7 +9,7 @@ function createWindow() {
     minHeight: 620,
     show: false,
     backgroundColor: '#090b14',
-    title: 'VibeBrowser GX Alpha',
+    title: 'VibeBrowser GX',
     icon: path.join(__dirname, '..', 'assets', 'vibe-icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
