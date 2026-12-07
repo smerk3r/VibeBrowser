@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setSafeBrowsingEnabled(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
         CookieManager.getInstance().setAcceptCookie(true);
         w.setBackgroundColor(Color.WHITE);
         w.setWebChromeClient(new WebChromeClient() {
