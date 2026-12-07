@@ -88,7 +88,7 @@ class MainActivity : Activity() {
         addressRow.addView(pill("GO") { navigate() })
         root.addView(addressRow)
 
-        progress = View(this).apply { setBackgroundColor(accent); setVisibility(View.GONE) }
+        progress = View(this).apply { setBackgroundColor(accent); visibility = View.GONE }
         root.addView(progress, LinearLayout.LayoutParams(0, dp(2)))
 
         page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -105,10 +105,10 @@ class MainActivity : Activity() {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) settings.safeBrowsingEnabled = true
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    progress.setVisibility(View.VISIBLE)
+                    this@MainActivity.progress.visibility = View.VISIBLE
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress.setVisibility(View.GONE)
+                    this@MainActivity.progress.visibility = View.GONE
                     if (!url.isNullOrBlank()) address.setText(url)
                 }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -118,11 +118,11 @@ class MainActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    val params: ViewGroup.LayoutParams = progress.getLayoutParams()
+                    val params: ViewGroup.LayoutParams = this@MainActivity.progress.layoutParams
                     params.width = (resources.displayMetrics.widthPixels * newProgress / 100).coerceAtLeast(0)
-                    progress.setLayoutParams(params)
-                    progress.requestLayout()
-                    progress.setVisibility(if (newProgress in 1..99) View.VISIBLE else View.GONE)
+                    this@MainActivity.progress.layoutParams = params
+                    this@MainActivity.progress.requestLayout()
+                    this@MainActivity.progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
                 }
             }
         }
