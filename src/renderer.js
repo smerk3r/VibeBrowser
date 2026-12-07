@@ -50,7 +50,7 @@ function renderTabs(){
   }
 }
 function activateTab(id){activeId=id;const tab=tabs.find(t=>t.id===id);if(!tab)return;
-  for(const t of tabs)if(t.view)t.view.style.display=t.id===id?'block':'none';
+  for(const t of tabs)if(t.view)t.view.style.display=t.id===id?(t.view.tagName.toLowerCase()==='webview'?'flex':'block'):'none';
   $('address').value=tab.url||'';renderTabs();$('statusText').textContent=tab.url?'Открыта страница':'Готово';
 }
 function showHome(tab){
