@@ -10,23 +10,68 @@ on:
       - "package-lock.json"
       - ".github/workflows/build-windows.yml"
 
+permissions:
+  contents: write
+
+concurrency:
+  group: vibebrowser-windows-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+
       - name: Install dependencies
         run: npm install
+
       - name: Build installer
         run: npm run dist
-      - name: Upload installer
+
+      - name: Give installer a stable filename
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path release -Filter *.exe | Select-Object -First 1
+          if (-not $installer) {
+            throw "Windows installer was not created in release/"
+          }
+          if ($installer.Name -ne "VibeBrowser-Setup.exe") {
+            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-Setup.exe" -Force
+          }
+          if (-not (Test-Path "release/VibeBrowser-Setup.exe")) {
+            throw "VibeBrowser-Setup.exe is missing"
+          }
+
+      - name: Upload installer to workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: VibeBrowser-Windows-Installer
-          path: release/*.exe
+          path: release/VibeBrowser-Setup.exe
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish downloadable GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: VibeBrowser 0.1.0
+          body: |
+            Первый установщик VibeBrowser для Windows 10/11.
+
+            **Скачать:** VibeBrowser-Setup.exe
+
+            Установка: запустите файл и выберите папку установки.
+          files: release/VibeBrowser-Setup.exe
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
