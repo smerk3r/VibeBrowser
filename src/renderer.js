@@ -4,6 +4,37 @@ let activeId = null;
 let nextId = 1;
 const STORAGE_KEY = 'vibebrowser.settings.v1';
 
+async function checkForUpdates(showUpToDate = false) {
+  const bar = document.getElementById('updateNotice');
+  const label = document.getElementById('updateNoticeText');
+  if (!bar || !label || !window.vibe?.checkUpdates) return;
+  bar.hidden = false;
+  label.textContent = 'Проверяем обновления…';
+  try {
+    const result = await window.vibe.checkUpdates();
+    if (result.updateAvailable) {
+      label.textContent = 'Доступно обновление VibeBrowser GX ' + result.latestVersion;
+      bar.hidden = false;
+      bar.classList.add('update-available');
+      const action = document.getElementById('updateNoticeAction');
+      action.textContent = 'Скачать обновление';
+      action.onclick = () => window.vibe.openExternal(result.url);
+    } else if (result.ok) {
+      bar.hidden = !showUpToDate;
+      bar.classList.remove('update-available');
+      label.textContent = 'У вас последняя версия VibeBrowser GX (' + result.currentVersion + ')';
+      document.getElementById('updateNoticeAction').textContent = 'Проверить снова';
+    } else {
+      bar.hidden = !showUpToDate;
+      label.textContent = 'Не удалось проверить обновления. Проверьте подключение к интернету.';
+    }
+  } catch {
+    bar.hidden = !showUpToDate;
+    label.textContent = 'Не удалось проверить обновления.';
+  }
+}
+
+
 function loadSettings(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{bookmarks:[],theme:'dark',profile:'Гость'}}catch{return {bookmarks:[],theme:'dark',profile:'Гость'}}}
 let settings = loadSettings();
 document.body.classList.toggle('light', settings.theme === 'light');
@@ -91,3 +122,5 @@ $('themeBtn').addEventListener('click',()=>{settings.theme=settings.theme==='lig
 $('profileBtn').addEventListener('click',()=>{const name=prompt('Имя профиля:',settings.profile||'Гость');if(name&&name.trim()){settings.profile=name.trim().slice(0,32);$('profileBtn').textContent=settings.profile[0].toUpperCase();persist()}});
 createTab();
 setInterval(updateClock,30000);
+checkForUpdates(false);
+document.getElementById('updateNoticeAction')?.addEventListener('click', () => checkForUpdates(true));
