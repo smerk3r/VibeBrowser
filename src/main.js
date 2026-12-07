@@ -5,6 +5,7 @@ let mainWindow;
 let allowClose = false;
 let downloads = [];
 let adBlockEnabled = true;
+const registeredSessions = new WeakSet();
 
 const blockedHosts = [
   'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
@@ -22,9 +23,36 @@ function isBlockedRequest(rawUrl) {
   }
 }
 
-function applyRequestFilter() {
-  session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
+function registerSession(browserSession) {
+  if (registeredSessions.has(browserSession)) return;
+  registeredSessions.add(browserSession);
+  browserSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
     callback({ cancel: isBlockedRequest(details.url) });
+  });
+  browserSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  browserSession.on('will-download', (_event, item) => {
+    const record = {
+      id: Date.now() + Math.random(),
+      filename: item.getFilename(),
+      url: item.getURL(),
+      received: item.getReceivedBytes(),
+      total: item.getTotalBytes(),
+      state: 'Загрузка',
+      savePath: item.getSavePath()
+    };
+    downloads.unshift(record);
+    const notify = () => {
+      record.received = item.getReceivedBytes();
+      record.total = item.getTotalBytes();
+      record.savePath = item.getSavePath();
+      if (item.isPaused()) record.state = 'Пауза';
+      if (item.isCompleted()) record.state = item.getState() === 'completed' ? 'Готово' : 'Ошибка';
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('gx:downloads-updated', downloads);
+    };
+    item.on('updated', notify);
+    item.once('done', notify);
+    if (downloads.length > 50) downloads = downloads.slice(0, 50);
+    notify();
   });
 }
 
@@ -38,6 +66,7 @@ function createWindow() {
     title: 'VibeBrowser GX',
     autoHideMenuBar: true,
     show: false,
+    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -53,6 +82,8 @@ function createWindow() {
     webPreferences.contextIsolation = true;
     webPreferences.sandbox = true;
     webPreferences.webSecurity = true;
+    const partition = params.partition || 'default';
+    registerSession(session.fromPartition(partition));
     if (!/^https?:\/\//i.test(params.src || 'about:blank') && params.src !== 'about:blank') {
       event.preventDefault();
     }
@@ -101,33 +132,8 @@ ipcMain.handle('gx:open-external', (_event, url) => {
 });
 
 app.whenReady().then(() => {
-  applyRequestFilter();
-  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
-  session.defaultSession.on('will-download', (_event, item) => {
-    const record = {
-      id: Date.now() + Math.random(),
-      filename: item.getFilename(),
-      url: item.getURL(),
-      received: item.getReceivedBytes(),
-      total: item.getTotalBytes(),
-      state: 'Загрузка',
-      savePath: item.getSavePath()
-    };
-    downloads.unshift(record);
-    const notify = () => {
-      record.received = item.getReceivedBytes();
-      record.total = item.getTotalBytes();
-      record.savePath = item.getSavePath();
-      if (item.isPaused()) record.state = 'Пауза';
-      if (item.isCompleted()) record.state = item.getState() === 'completed' ? 'Готово' : 'Ошибка';
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('gx:downloads-updated', downloads);
-    };
-    item.on('updated', notify);
-    item.once('done', notify);
-    if (downloads.length > 50) downloads = downloads.slice(0, 50);
-    notify();
-  });
-
+  registerSession(session.defaultSession);
+  registerSession(session.fromPartition('persist:vibe'));
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

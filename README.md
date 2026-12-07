@@ -1,29 +1,40 @@
-# VibeBrowser
+# VibeBrowser GX
 
-A desktop browser prototype for Windows built with Electron.
+Красно-чёрный desktop-браузер для Windows на Electron / Chromium.
 
-## Features
-- Chromium-based browsing with tabs
-- Address bar and Google search
-- Bookmarks and browsing history
-- Private tabs (separate non-persistent session partitions)
-- Windows NSIS installer
-
-## Development
-Requires Node.js 22.
+## Запуск для разработки
 
 ```bash
 npm install
 npm start
 ```
 
-## Build Windows installer
+## Сборка Windows Setup
 
 ```bash
+npm run check
 npm run dist
 ```
 
-The installer is written to `dist/VibeBrowser-Setup.exe`. GitHub Actions also builds it on pushes and manual runs.
+Готовый установщик создаётся в `dist/VibeBrowser-GX-Setup.exe`. GitHub Actions также собирает установщик и публикует его как workflow artifact. Для GitHub Release можно создать тег вида `v2.0.0`.
 
-## Notes
-This is an initial desktop release. Downloads UI, settings, password management, sync, and additional privacy controls are planned for later iterations.
+## Что работает в текущей базовой версии
+
+- Вкладки, адресная строка и поиск с выбором поисковой системы.
+- GX Home, быстрые сайты, часы и дата.
+- Закладки и локальная история.
+- Приватные вкладки (отдельные непостоянные сессии).
+- Менеджер загрузок с прогрессом и открытием папки загрузок.
+- Боковые ссылки на Discord, YouTube, Twitch и Telegram.
+- Базовый список блокировки известных рекламных/аналитических доменов.
+- Панели настроек, тем, локального профиля и рабочих пространств.
+- Стартовая анимация, окно подтверждения выхода и проверка GitHub Releases.
+- Безопасная изоляция renderer/preload и запрет Node.js в веб-контенте.
+
+## Важно о функциях, требующих серверной части
+
+AI-чат, регистрация по почте, подтверждение email, синхронизация, защищённая Owner Panel, роли, магазин расширений, облачная статистика и серверная публикация пользовательских тем не выдаются за готовые функции. Для них нужны отдельные API, база данных, проверка прав и безопасное хранение секретов. Текущий профиль, история, закладки, настройки и рабочие пространства хранятся локально на компьютере.
+
+## Репозиторий
+
+https://github.com/smerk3r/VibeBrowser
