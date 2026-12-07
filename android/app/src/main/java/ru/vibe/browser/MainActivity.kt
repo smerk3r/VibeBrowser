@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         }
         header.addView(logo)
         header.addView(TextView(this).apply {
-            "text = " VibeBrowser"
+            text = "VibeBrowser"
             textSize = 21f
             setTextColor(white)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
