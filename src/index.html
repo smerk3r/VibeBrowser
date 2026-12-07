@@ -3,53 +3,148 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:;">
-  <title>VibeBrowser</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; connect-src https:;">
+  <meta name="theme-color" content="#09090c">
+  <title>VibeBrowser GX</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><span class="brand-mark">V</span><span>Vibe<span class="brand-light">Browser</span></span></div>
-    <div class="tabs" id="tabs"></div>
-    <button class="new-tab" id="newTab" title="Новая вкладка">＋</button>
-    <div class="window-dots"><i></i><i></i><i></i></div>
-  </header>
-  <nav class="toolbar">
-    <button class="tool" id="back" title="Назад">←</button>
-    <button class="tool" id="forward" title="Вперёд">→</button>
-    <button class="tool" id="reload" title="Обновить">↻</button>
-    <button class="tool home" id="home" title="Домой">⌂</button>
-    <form id="addressForm" class="address-wrap">
-      <span class="lock">⌕</span>
-      <input id="address" autocomplete="off" spellcheck="false" placeholder="Введите адрес или поисковый запрос">
-      <button class="bookmark" id="bookmark" type="button" title="Добавить закладку">☆</button>
-    </form>
-    <button class="tool" id="downloads" title="Загрузки">↓</button>
-    <button class="tool" id="history" title="История">◷</button>
-    <button class="tool" id="private" title="Приватная вкладка">◉</button>
-    <button class="tool menu" id="menu" title="Меню">⋯</button>
-  </nav>
-  <main id="stage">
-    <section class="welcome" id="welcome">
-      <div class="welcome-logo">V</div>
-      <p class="eyebrow">YOUR SPACE ON THE INTERNET</p>
-      <h1>Всё начинается <span>здесь.</span></h1>
-      <p class="sub">Быстрый доступ к тому, что важно.</p>
-      <form id="searchForm" class="search">
-        <span>⌕</span><input id="searchInput" placeholder="Поиск в интернете или адрес сайта" autocomplete="off">
-        <button type="submit">Найти <b>↗</b></button>
-      </form>
-      <div class="quick-links">
-        <button data-url="https://youtube.com"><span class="q-icon red">▶</span>YouTube</button>
-        <button data-url="https://google.com"><span class="q-icon blue">G</span>Google</button>
-        <button data-url="https://github.com"><span class="q-icon">⌘</span>GitHub</button>
-        <button data-url="https://discord.com"><span class="q-icon violet">◈</span>Discord</button>
+  <div class="splash" id="splash">
+    <div class="splash-mark"><span>V</span><i>GX</i></div>
+    <div class="splash-title">VIBEBROWSER <b>GX</b></div>
+    <div class="splash-loader"><span></span></div>
+    <p>YOUR SPACE. YOUR RULES.</p>
+  </div>
+
+  <div class="onboarding hidden" id="onboarding">
+    <div class="onboard-card">
+      <div class="splash-mark small"><span>V</span><i>GX</i></div>
+      <p class="eyebrow">WELCOME TO THE NEXT LEVEL</p>
+      <h1>Добро пожаловать<br><em>в VibeBrowser GX.</em></h1>
+      <p class="muted">Сначала выбери язык интерфейса и поисковую систему.</p>
+      <label>Язык интерфейса
+        <select id="firstLanguage">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+          <option value="pl">Polski</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+      <label>Поисковая система
+        <select id="firstSearch">
+          <option value="google">Google</option>
+          <option value="yandex">Яндекс</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+        </select>
+      </label>
+      <button class="primary wide" id="finishOnboarding">Начать работу <span>↗</span></button>
+      <small>Настройки можно изменить позже.</small>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <header class="titlebar">
+      <div class="brand">
+        <img src="assets/vibegx-mark.svg" alt="" class="brand-icon">
+        <span>VibeBrowser <b>GX</b></span>
       </div>
-      <div class="welcome-foot">VIBEBROWSER <span>•</span> MADE FOR YOUR FLOW</div>
-    </section>
-    <div id="views"></div>
-  </main>
-  <div class="toast" id="toast"></div>
+      <div class="tabs" id="tabs"></div>
+      <button class="icon-btn new-tab" id="newTab" title="Новая вкладка">＋</button>
+      <div class="window-controls"><span></span><span></span><span></span></div>
+    </header>
+
+    <nav class="toolbar">
+      <button class="icon-btn" id="back" title="Назад">←</button>
+      <button class="icon-btn" id="forward" title="Вперёд">→</button>
+      <button class="icon-btn" id="reload" title="Обновить">↻</button>
+      <button class="icon-btn" id="home" title="Домой">⌂</button>
+      <form id="addressForm" class="address-wrap">
+        <span class="secure-mark">◈</span>
+        <input id="address" autocomplete="off" spellcheck="false" placeholder="Поиск Google или введите адрес">
+        <button class="bookmark" id="bookmark" type="button" title="Добавить в закладки">☆</button>
+      </form>
+      <button class="icon-btn" id="downloads" title="Загрузки">↓</button>
+      <button class="icon-btn" id="private" title="Приватная вкладка">◉</button>
+      <button class="icon-btn" id="devtools" title="Инструменты разработчика">⌘</button>
+      <button class="icon-btn" id="menu" title="Меню">⋯</button>
+    </nav>
+
+    <div class="workspace">
+      <aside class="rail">
+        <button class="rail-btn active" data-panel="home" title="Главная">⌂</button>
+        <button class="rail-btn" data-panel="bookmarks" title="Закладки">☆</button>
+        <button class="rail-btn" data-panel="history" title="История">◷</button>
+        <button class="rail-btn" data-panel="downloads" title="Загрузки">↓</button>
+        <div class="rail-divider"></div>
+        <button class="rail-btn" data-url="https://discord.com/app" title="Discord">◈</button>
+        <button class="rail-btn" data-url="https://www.youtube.com" title="YouTube">▶</button>
+        <button class="rail-btn" data-url="https://www.twitch.tv" title="Twitch">▣</button>
+        <button class="rail-btn" data-url="https://web.telegram.org" title="Telegram">➤</button>
+        <div class="rail-spacer"></div>
+        <button class="rail-btn" data-panel="ai" title="Vibe AI">✦</button>
+        <button class="rail-btn" data-panel="store" title="GX Store">▦</button>
+        <button class="rail-btn" data-panel="settings" title="Настройки">⚙</button>
+        <button class="profile-dot" data-panel="profile" title="Профиль">V</button>
+      </aside>
+
+      <main class="stage">
+        <section class="home-screen" id="homeScreen">
+          <div class="home-topline">
+            <span class="live-dot"></span><span>GX HOME</span>
+            <span class="topline-spacer"></span><span id="clock">--:--</span><span id="dateLabel">ЗАГРУЗКА ДАТЫ</span>
+          </div>
+          <div class="hero">
+            <div class="hero-logo"><img src="assets/vibegx-mark.svg" alt="VibeBrowser GX"></div>
+            <p class="eyebrow">YOUR SPACE ON THE INTERNET</p>
+            <h1>Включи свой <em>режим.</em></h1>
+            <p class="hero-sub">Твои сайты. Твой темп. Твои правила.</p>
+            <form id="searchForm" class="search-box">
+              <span>⌕</span>
+              <input id="searchInput" placeholder="Найти что угодно в интернете..." autocomplete="off">
+              <kbd>ENTER ↵</kbd>
+              <button type="submit">Искать <b>↗</b></button>
+            </form>
+            <div class="speed-dial" id="speedDial">
+              <button data-url="https://www.youtube.com"><span class="site-icon youtube">▶</span><small>YouTube</small></button>
+              <button data-url="https://www.google.com"><span class="site-icon google">G</span><small>Google</small></button>
+              <button data-url="https://github.com"><span class="site-icon github">⌘</span><small>GitHub</small></button>
+              <button data-url="https://discord.com/app"><span class="site-icon discord">◈</span><small>Discord</small></button>
+              <button data-url="https://www.twitch.tv"><span class="site-icon twitch">▣</span><small>Twitch</small></button>
+              <button id="addShortcut"><span class="site-icon add">＋</span><small>Добавить</small></button>
+            </div>
+          </div>
+          <div class="home-grid">
+            <article class="widget gaming-widget">
+              <div class="widget-head"><span>GX GAMING</span><b class="widget-tag">PERFORMANCE</b></div>
+              <div class="performance-row"><div><strong id="memoryValue">—</strong><small>ПАМЯТЬ БРАУЗЕРА</small></div><div><strong id="tabCount">1</strong><small>ОТКРЫТЫЕ ВКЛАДКИ</small></div></div>
+              <div class="performance-track"><span id="memoryBar"></span></div>
+              <button class="text-action" id="performanceInfo">О режиме производительности <b>↗</b></button>
+            </article>
+            <article class="widget workspace-widget">
+              <div class="widget-head"><span>WORKSPACES</span><button class="mini-action" id="newWorkspace">＋ Создать</button></div>
+              <div id="workspaceList" class="workspace-list"></div>
+            </article>
+            <article class="widget news-widget">
+              <div class="widget-head"><span>VIBE DISCOVER</span><b class="widget-tag">БЫСТРЫЙ ДОСТУП</b></div>
+              <p>Открывай любимые сервисы из боковой панели и сохраняй важные страницы в закладки.</p>
+              <button class="text-action" data-panel="bookmarks">Мои закладки <b>↗</b></button>
+            </article>
+          </div>
+          <footer class="home-footer">VIBEBROWSER GX <span>•</span> BUILT FOR YOUR FLOW</footer>
+        </section>
+        <div id="views"></div>
+      </main>
+
+      <aside class="side-panel hidden" id="sidePanel">
+        <div class="panel-heading"><div><span class="panel-kicker">VIBE CONTROL</span><h2 id="panelTitle">Панель</h2></div><button class="icon-btn" id="closePanel">×</button></div>
+        <div class="panel-content" id="panelContent"></div>
+      </aside>
+    </div>
+    <div class="update-banner hidden" id="updateBanner"><span>Доступна новая версия VibeBrowser GX.</span><button id="openUpdate">Посмотреть обновление</button><button id="dismissUpdate">×</button></div>
+    <div class="toast" id="toast"></div>
+  </div>
   <script src="renderer.js"></script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6262"/><stop offset=".48" stop-color="#e51d36"/><stop offset="1" stop-color="#740817"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect x="7" y="7" width="114" height="114" rx="30" fill="#100b0e" stroke="#4a101a" stroke-width="3"/>
+  <path d="M25 29h77l-8 12H33z" fill="#f33c50" opacity=".14"/>
+  <path d="M32 29h18l15 43 15-43h18L73 100H56z" fill="#ef243d" opacity=".28" filter="url(#shadow)"/>
+  <path d="M28 27h19l17 48 17-48h19L72 101H56z" fill="url(#red)" stroke="#ff727d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M31 30h14l19 49 18-49h14L70 88h-9z" fill="url(#shine)" opacity=".34"/>
+  <path d="M82 88h27v20H82z" rx="6" fill="#e51d36"/>
+  <text x="95.5" y="102" font-family="Arial,sans-serif" font-size="12" font-weight="900" text-anchor="middle" fill="#fff">GX</text>
+</svg>

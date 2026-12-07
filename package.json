@@ -1,33 +1,35 @@
 {
-  "name": "vibebrowser",
-  "version": "1.0.0",
-  "description": "VibeBrowser for Windows",
+  "name": "vibebrowser-gx",
+  "version": "2.0.0",
+  "description": "VibeBrowser GX — a red and black gaming browser for Windows",
   "main": "src/main.js",
   "author": "smerk3r",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js",
+    "dist": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "ru.vibe.browser",
-    "productName": "VibeBrowser",
+    "appId": "ru.vibe.browser.gx",
+    "productName": "VibeBrowser GX",
     "directories": { "output": "dist" },
     "files": ["src/**/*", "package.json"],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "artifactName": "VibeBrowser-Setup.${ext}"
+      "artifactName": "VibeBrowser-GX-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "VibeBrowser"
+      "shortcutName": "VibeBrowser GX",
+      "deleteAppDataOnUninstall": false
     }
   }
 }
