@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('node:path');
+const iconPath = path.join(__dirname, '..', 'assets', 'icon.ico');
 
 const GITHUB_REPO = 'smerk3r/VibeBrowser';
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/' + GITHUB_REPO + '/releases/latest';
@@ -18,7 +19,7 @@ function isNewerVersion(latest, current) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 900, minHeight: 620,
-    backgroundColor: '#0b0d16', title: 'VibeBrowser GX', autoHideMenuBar: true,
+    backgroundColor: '#0b0d16', title: 'VibeBrowser GX', icon: iconPath, autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: true
