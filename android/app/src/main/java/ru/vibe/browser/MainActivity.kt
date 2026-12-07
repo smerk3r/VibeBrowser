@@ -46,7 +46,7 @@ class MainActivity : Activity() {
         }
         address = EditText(this).apply {
             hint = "Поиск Google или адрес сайта"
-            singleLine = true
+            setSingleLine(true)
             textSize = 14f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
