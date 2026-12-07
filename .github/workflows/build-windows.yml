@@ -1,11 +1,13 @@
-name: Build VibeBrowser GX for Windows
+name: Build VibeBrowser GX Alpha for Windows
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [alpha]
     paths:
       - "src/**"
+      - "assets/**"
+      - "scripts/**"
       - "android/**"
       - "docs/vibebaza/**"
       - "package.json"
@@ -15,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vibebrowser-gx-windows-release
+  group: vibebrowser-gx-alpha-windows
   cancel-in-progress: false
 
 jobs:
@@ -43,48 +45,48 @@ jobs:
           if (-not $installer) {
             throw "Windows installer was not created in release/"
           }
-          if ($installer.Name -ne "VibeBrowser-GX-Setup.exe") {
-            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-GX-Setup.exe" -Force
+          if ($installer.Name -ne "VibeBrowser-GX-Alpha-Setup.exe") {
+            Move-Item -LiteralPath $installer.FullName -Destination "release/VibeBrowser-GX-Alpha-Setup.exe" -Force
           }
-          if (-not (Test-Path "release/VibeBrowser-GX-Setup.exe")) {
-            throw "VibeBrowser-GX-Setup.exe is missing"
+          if (-not (Test-Path "release/VibeBrowser-GX-Alpha-Setup.exe")) {
+            throw "VibeBrowser-GX-Alpha-Setup.exe is missing"
           }
 
       - name: Package complete source code
         shell: pwsh
         run: |
-          git archive --format=zip --output=release/VibeBrowser-GX-Source.zip HEAD
-          if (-not (Test-Path "release/VibeBrowser-GX-Source.zip")) {
+          git archive --format=zip --output=release/VibeBrowser-GX-Alpha-Source.zip HEAD
+          if (-not (Test-Path "release/VibeBrowser-GX-Alpha-Source.zip")) {
             throw "Source archive was not created"
           }
 
       - name: Upload Windows installer and source archive
         uses: actions/upload-artifact@v4
         with:
-          name: VibeBrowser-GX-Windows-and-Source
+          name: VibeBrowser-GX-Alpha-Windows-and-Source
           path: |
-            release/VibeBrowser-GX-Setup.exe
-            release/VibeBrowser-GX-Source.zip
+            release/VibeBrowser-GX-Alpha-Setup.exe
+            release/VibeBrowser-GX-Alpha-Source.zip
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish downloadable GitHub Release
+      - name: Publish Alpha GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: VibeBrowser GX 0.2.0
+          tag_name: v0.3.0-alpha.1
+          name: VibeBrowser GX Alpha 0.3.0-alpha.1
           body: |
-            VibeBrowser GX for Windows 10/11.
+            First Alpha build based on the stable 0.2.0 code line.
 
-            - VibeBrowser-GX-Setup.exe — Windows installer.
-            - VibeBrowser-GX-Source.zip — complete source code.
-            - GX home shortcuts use recognizable brand logos and website favicons.
-            - Google unusual-traffic pages are identified in the browser status bar; Google network challenges remain controlled by Google.
+            - New custom red/black VibeBrowser GX app icon.
+            - Webview sizing and viewport overflow fixes aimed at removing blank white half-screen areas.
+            - Separate Alpha installer and source archive; stable 0.2.0 remains unchanged.
           files: |
-            release/VibeBrowser-GX-Setup.exe
-            release/VibeBrowser-GX-Source.zip
+            release/VibeBrowser-GX-Alpha-Setup.exe
+            release/VibeBrowser-GX-Alpha-Source.zip
+          prerelease: true
+          make_latest: false
           overwrite_files: true
-          make_latest: true
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
